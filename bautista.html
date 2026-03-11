@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vergel Bautista — Omnitrix Portfolio</title>
+<meta name="description" content="Full-Stack Developer portfolio of Vergel Agripa Bautista — Ben 10 Omnitrix themed interactive experience">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   RESET & ROOT — Omnitrix Color System
+   ═══════════════════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --omni-green:#00e676;
+  --omni-green-dim:#0a6e3a;
+  --omni-green-glow:rgba(0,230,118,.35);
+  --omni-dark:#0a0e0a;
+  --omni-panel:#0d1a0d;
+  --omni-panel-alt:#111e11;
+  --omni-border:rgba(0,230,118,.18);
+  --omni-border-bright:rgba(0,230,118,.45);
+  --omni-text:#e0f5e0;
+  --omni-muted:#7ca87c;
+  --omni-accent:#76ff03;
+  --omni-red:#ff1744;
+  --omni-orange:#ff9100;
+  --omni-yellow:#ffea00;
+  --radius:12px;
+  --radius-lg:20px;
+  --shadow:0 4px 32px rgba(0,0,0,.45);
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --font-display:'Orbitron',sans-serif;
+  --font-body:'Rajdhani',sans-serif;
+  --font-mono:'Share Tech Mono',monospace;
+}
+
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:var(--font-body);
+  background:var(--omni-dark);
+  color:var(--omni-text);
+  line-height:1.6;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+::selection{background:var(--omni-green);color:#000}
+:focus-visible{outline:2px solid var(--omni-green);outline-offset:2px;border-radius:4px}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--omni-dark)}
+::-webkit-scrollbar-thumb{background:var(--omni-green-dim);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:var(--omni-green)}
+
+/* ═══════════════════════════════════════════════════════════════
+   ANIMATED BACKGROUND — Circuit Board Pattern
+   ═══════════════════════════════════════════════════════════════ */
+#circuit-bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  opacity:.06;
+}
+#circuit-bg canvas{width:100%;height:100%}
+
+/* ═══════════════════════════════════════════════════════════════
+   COOKIE / CONSENT BANNER
+   ═══════════════════════════════════════════════════════════════ */
+.consent-banner{
+  position:fixed;bottom:0;left:0;right:0;z-index:9999;
+  background:linear-gradient(180deg,rgba(10,14,10,.97),rgba(13,26,13,.99));
+  border-top:1px solid var(--omni-border-bright);
+  padding:1.2rem 1.5rem;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;
+  transform:translateY(100%);
+  transition:transform .5s var(--ease-out);
+  backdrop-filter:blur(16px);
+}
+.consent-banner.show{transform:translateY(0)}
+.consent-banner[aria-hidden="true"]{display:none}
+.consent-banner__content{flex:1 1 320px}
+.consent-banner__content strong{
+  font-family:var(--font-display);font-size:.85rem;color:var(--omni-green);
+  letter-spacing:.08em;text-transform:uppercase;
+}
+.consent-banner__content p{font-size:.9rem;color:var(--omni-muted);margin:.3rem 0 0}
+.consent-banner__link{color:var(--omni-green);text-decoration:underline;text-underline-offset:2px}
+.consent-banner__actions{display:flex;gap:.6rem;flex-shrink:0}
+
+/* ═══════════════════════════════════════════════════════════════
+   BUTTONS
+   ═══════════════════════════════════════════════════════════════ */
+.btn{
+  font-family:var(--font-display);font-size:.75rem;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;
+  padding:.65rem 1.4rem;border-radius:999px;border:none;cursor:pointer;
+  transition:all .25s var(--ease-out);
+  position:relative;overflow:hidden;
+}
+.btn--primary{
+  background:var(--omni-green);color:#000;
+  box-shadow:0 0 20px var(--omni-green-glow);
+}
+.btn--primary:hover{background:var(--omni-accent);transform:translateY(-1px);box-shadow:0 0 30px var(--omni-green-glow)}
+.btn--ghost{
+  background:transparent;color:var(--omni-green);
+  border:1px solid var(--omni-border-bright);
+}
+.btn--ghost:hover{background:rgba(0,230,118,.08);transform:translateY(-1px)}
+.btn--icon{
+  width:42px;height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:50%;font-size:1.1rem;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SHORTCUT KEYS HUD
+   ═══════════════════════════════════════════════════════════════ */
+.shortcut-hud{
+  position:fixed;top:50%;right:16px;transform:translateY(-50%);
+  z-index:1000;display:flex;flex-direction:column;gap:6px;
+}
+.shortcut-hud__key{
+  width:40px;height:40px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-mono);font-size:.7rem;font-weight:700;
+  color:var(--omni-green);background:rgba(13,26,13,.85);
+  border:1px solid var(--omni-border);
+  cursor:pointer;transition:all .2s var(--ease-out);
+  backdrop-filter:blur(8px);
+  position:relative;
+}
+.shortcut-hud__key:hover,.shortcut-hud__key.active{
+  background:var(--omni-green);color:#000;
+  box-shadow:0 0 18px var(--omni-green-glow);
+  transform:scale(1.15);
+}
+.shortcut-hud__key[data-tooltip]:hover::after{
+  content:attr(data-tooltip);
+  position:absolute;right:52px;top:50%;transform:translateY(-50%);
+  background:rgba(13,26,13,.95);border:1px solid var(--omni-border);
+  padding:4px 10px;border-radius:6px;white-space:nowrap;
+  font-size:.65rem;color:var(--omni-green);letter-spacing:.06em;
+  pointer-events:none;
+}
+
+/* Mobile: hide shortcut HUD */
+@media(max-width:768px){.shortcut-hud{display:none}}
+
+/* ═══════════════════════════════════════════════════════════════
+   NAVIGATION 
+   ═══════════════════════════════════════════════════════════════ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:900;
+  background:rgba(10,14,10,.88);
+  border-bottom:1px solid var(--omni-border);
+  backdrop-filter:blur(14px);
+  transition:box-shadow .3s;
+}
+.nav.scrolled{box-shadow:0 2px 30px rgba(0,230,118,.08)}
+.nav__inner{
+  max-width:1200px;margin:0 auto;padding:.7rem 1.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.nav__brand{
+  display:flex;align-items:center;gap:.7rem;text-decoration:none;
+}
+.nav__omnitrix{
+  width:38px;height:38px;position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.nav__omnitrix-dial{
+  width:38px;height:38px;border-radius:50%;
+  background:radial-gradient(circle,var(--omni-green) 30%,var(--omni-green-dim) 70%,#000 100%);
+  box-shadow:0 0 18px var(--omni-green-glow),inset 0 0 8px rgba(0,0,0,.5);
+  animation:dialPulse 3s ease-in-out infinite;
+  position:relative;
+}
+.nav__omnitrix-dial::before{
+  content:'';position:absolute;inset:8px;border-radius:50%;
+  background:var(--omni-dark);
+}
+.nav__omnitrix-dial::after{
+  content:'';position:absolute;
+  top:50%;left:50%;width:12px;height:12px;
+  transform:translate(-50%,-50%);
+  background:var(--omni-green);border-radius:50%;
+  box-shadow:0 0 10px var(--omni-green);
+}
+@keyframes dialPulse{0%,100%{box-shadow:0 0 18px var(--omni-green-glow)}50%{box-shadow:0 0 30px var(--omni-green-glow),0 0 60px rgba(0,230,118,.12)}}
+.nav__name{
+  font-family:var(--font-display);font-size:.85rem;font-weight:700;
+  color:var(--omni-green);letter-spacing:.12em;text-transform:uppercase;
+}
+.nav__links{display:flex;align-items:center;gap:.2rem;list-style:none}
+.nav__link{
+  font-family:var(--font-display);font-size:.65rem;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;
+  color:var(--omni-muted);text-decoration:none;
+  padding:.5rem .8rem;border-radius:999px;
+  transition:all .2s var(--ease-out);
+  position:relative;
+}
+.nav__link:hover,.nav__link.active{color:var(--omni-green);background:rgba(0,230,118,.06)}
+.nav__link .nav__key{
+  display:inline-block;font-size:.55rem;
+  margin-left:.3rem;padding:1px 5px;
+  border:1px solid var(--omni-border);border-radius:3px;
+  color:var(--omni-muted);vertical-align:super;
+  font-family:var(--font-mono);
+}
+
+/* Hamburger */
+.nav__hamburger{
+  display:none;background:none;border:none;cursor:pointer;
+  width:36px;height:36px;position:relative;
+  flex-direction:column;align-items:center;justify-content:center;gap:5px;
+}
+.nav__hamburger span{
+  display:block;width:22px;height:2px;background:var(--omni-green);
+  border-radius:2px;transition:all .3s;
+}
+@media(max-width:768px){
+  .nav__hamburger{display:flex}
+  .nav__links{
+    position:fixed;top:58px;left:0;right:0;bottom:0;
+    background:rgba(10,14,10,.97);flex-direction:column;
+    justify-content:center;align-items:center;gap:1rem;
+    transform:translateX(100%);transition:transform .4s var(--ease-out);
+  }
+  .nav__links.open{transform:translateX(0)}
+  .nav__link{font-size:.85rem;padding:.8rem 1.4rem}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SECTIONS — Layout
+   ═══════════════════════════════════════════════════════════════ */
+main{position:relative;z-index:1}
+.section{
+  max-width:1100px;margin:0 auto;
+  padding:5rem 1.5rem 3rem;
+  opacity:0;transform:translateY(30px);
+  transition:opacity .7s var(--ease-out),transform .7s var(--ease-out);
+}
+.section.visible{opacity:1;transform:translateY(0)}
+.section__label{
+  font-family:var(--font-display);font-size:.7rem;font-weight:700;
+  letter-spacing:.2em;text-transform:uppercase;
+  color:var(--omni-green);margin-bottom:.4rem;
+  display:inline-flex;align-items:center;gap:.5rem;
+}
+.section__label::before{
+  content:'';width:24px;height:2px;background:var(--omni-green);border-radius:2px;
+}
+.section__title{
+  font-family:var(--font-display);font-size:clamp(1.6rem,4vw,2.4rem);
+  font-weight:900;letter-spacing:-.03em;line-height:1.1;
+  margin-bottom:1.5rem;
+}
+.section__title .accent{
+  background:linear-gradient(135deg,var(--omni-green),var(--omni-accent),var(--omni-yellow));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px var(--omni-green-glow));
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HERO SECTION
+   ═══════════════════════════════════════════════════════════════ */
+#hero{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:6rem 1.5rem 3rem;
+  position:relative;overflow:hidden;
+}
+.hero__omnitrix-bg{
+  position:absolute;top:50%;left:50%;
+  width:550px;height:550px;
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(0,230,118,.06) 0%,transparent 70%);
+  pointer-events:none;
+  animation:omniRotate 20s linear infinite;
+}
+.hero__omnitrix-bg::before,.hero__omnitrix-bg::after{
+  content:'';position:absolute;border-radius:50%;
+  border:1px solid var(--omni-border);
+}
+.hero__omnitrix-bg::before{inset:40px;animation:omniRotate 15s linear infinite reverse}
+.hero__omnitrix-bg::after{inset:100px;animation:omniRotate 10s linear infinite}
+@keyframes omniRotate{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.hero__content{position:relative;z-index:2;max-width:700px}
+.hero__badge{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.4rem .85rem;border-radius:999px;
+  background:rgba(0,230,118,.06);border:1px solid var(--omni-border);
+  font-family:var(--font-mono);font-size:.72rem;color:var(--omni-green);
+  margin-bottom:1.5rem;letter-spacing:.05em;
+  animation:slideUp .6s var(--ease-out);
+}
+.hero__badge .dot{
+  width:7px;height:7px;border-radius:50%;background:var(--omni-green);
+  animation:blink 2s infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero__greeting{
+  font-family:var(--font-display);font-size:clamp(.8rem,1.5vw,1rem);
+  color:var(--omni-muted);letter-spacing:.18em;text-transform:uppercase;
+  margin-bottom:.6rem;
+  animation:slideUp .6s var(--ease-out) .1s both;
+}
+.hero__name{
+  font-family:var(--font-display);
+  font-size:clamp(2.2rem,7vw,4.5rem);
+  font-weight:900;line-height:1;letter-spacing:-.04em;
+  margin-bottom:.8rem;
+  animation:slideUp .6s var(--ease-out) .2s both;
+}
+.hero__name .glow{
+  background:linear-gradient(135deg,var(--omni-green),var(--omni-accent));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 30px var(--omni-green-glow));
+}
+.hero__title{
+  font-family:var(--font-display);
+  font-size:clamp(1rem,2.5vw,1.5rem);
+  font-weight:400;color:var(--omni-muted);
+  letter-spacing:.06em;margin-bottom:1.5rem;
+  animation:slideUp .6s var(--ease-out) .3s both;
+}
+.hero__desc{
+  font-size:1.1rem;color:var(--omni-muted);max-width:520px;margin:0 auto 2rem;
+  animation:slideUp .6s var(--ease-out) .4s both;
+}
+.hero__actions{
+  display:flex;justify-content:center;gap:.8rem;flex-wrap:wrap;
+  animation:slideUp .6s var(--ease-out) .5s both;
+}
+.hero__stats{
+  display:flex;justify-content:center;gap:2rem;margin-top:2.5rem;
+  animation:slideUp .6s var(--ease-out) .6s both;
+}
+.hero__stat{text-align:center}
+.hero__stat-num{
+  font-family:var(--font-display);font-size:1.6rem;font-weight:900;
+  color:var(--omni-green);
+}
+.hero__stat-label{font-size:.75rem;color:var(--omni-muted);letter-spacing:.06em}
+
+@keyframes slideUp{0%{opacity:0;transform:translateY(24px)}100%{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════════════════════════════════════
+   ABOUT / GOALS & EXPERIENCE — Cards
+   ═══════════════════════════════════════════════════════════════ */
+.about-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;
+  margin-top:1.5rem;
+}
+@media(max-width:768px){.about-grid{grid-template-columns:1fr}}
+.card{
+  padding:1.5rem;border-radius:var(--radius-lg);
+  background:linear-gradient(135deg,var(--omni-panel),var(--omni-panel-alt));
+  border:1px solid var(--omni-border);
+  transition:transform .3s var(--ease-out),box-shadow .3s;
+  position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--omni-green),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.card:hover{transform:translateY(-3px);box-shadow:0 8px 40px rgba(0,230,118,.08)}
+.card:hover::before{opacity:1}
+.card__icon{
+  width:44px;height:44px;border-radius:12px;
+  background:rgba(0,230,118,.08);border:1px solid var(--omni-border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;margin-bottom:.8rem;
+}
+.card__title{
+  font-family:var(--font-display);font-size:.85rem;font-weight:700;
+  letter-spacing:.06em;color:var(--omni-text);margin-bottom:.5rem;
+}
+.card__text{font-size:.95rem;color:var(--omni-muted);line-height:1.65}
+.card--full{grid-column:1/-1}
+
+/* Timeline inside card */
+.timeline{list-style:none;padding-left:1.2rem;border-left:2px solid var(--omni-border)}
+.timeline li{
+  position:relative;padding:0 0 1.2rem 1rem;
+}
+.timeline li::before{
+  content:'';position:absolute;left:-1.45rem;top:.35rem;
+  width:10px;height:10px;border-radius:50%;
+  background:var(--omni-green);box-shadow:0 0 10px var(--omni-green-glow);
+}
+.timeline li:last-child{padding-bottom:0}
+.timeline__year{
+  font-family:var(--font-mono);font-size:.7rem;color:var(--omni-green);
+  letter-spacing:.06em;margin-bottom:.15rem;
+}
+.timeline__title{font-weight:700;font-size:.95rem}
+.timeline__desc{font-size:.85rem;color:var(--omni-muted)}
+
+/* ═══════════════════════════════════════════════════════════════
+   SKILLS — BST Game Visual
+   ═══════════════════════════════════════════════════════════════ */
+#skills-section{overflow:visible}
+.skills-intro{
+  font-size:1rem;color:var(--omni-muted);max-width:600px;margin-bottom:2rem;
+}
+.bst-container{
+  position:relative;width:100%;min-height:420px;
+  margin:0 auto;overflow-x:auto;padding:1rem 0;
+}
+.bst-canvas{
+  position:relative;width:100%;min-width:750px;height:420px;
+}
+.bst-canvas svg{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:0;
+}
+.bst-canvas svg line{
+  stroke:var(--omni-border-bright);stroke-width:2;
+  stroke-dasharray:6 4;opacity:.5;
+}
+.bst-node{
+  position:absolute;z-index:2;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;text-align:center;
+  width:110px;padding:.7rem .5rem;
+  border-radius:var(--radius);
+  background:var(--omni-panel);border:2px solid var(--omni-border);
+  cursor:pointer;transition:all .35s var(--ease-out);
+  transform:scale(0);
+  box-shadow:0 2px 16px rgba(0,0,0,.3);
+}
+.bst-node.placed{transform:scale(1)}
+.bst-node:hover,.bst-node.selected{
+  border-color:var(--omni-green);
+  box-shadow:0 0 24px var(--omni-green-glow);
+  transform:scale(1.08);
+}
+.bst-node__label{
+  font-family:var(--font-display);font-size:.62rem;font-weight:700;
+  color:var(--omni-green);letter-spacing:.08em;text-transform:uppercase;
+  margin-bottom:.2rem;
+}
+.bst-node__value{
+  font-family:var(--font-mono);font-size:1.1rem;font-weight:900;
+  color:var(--omni-text);
+}
+.bst-node__sub{font-size:.6rem;color:var(--omni-muted);margin-top:.15rem}
+
+/* Skill detail panel */
+.skill-detail{
+  margin-top:2rem;padding:1.5rem;border-radius:var(--radius-lg);
+  background:var(--omni-panel);border:1px solid var(--omni-border);
+  display:none;animation:fadeIn .4s var(--ease-out);
+}
+.skill-detail.show{display:block}
+@keyframes fadeIn{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+.skill-detail__header{
+  display:flex;align-items:center;gap:1rem;margin-bottom:1rem;
+}
+.skill-detail__icon{
+  width:52px;height:52px;border-radius:14px;
+  background:rgba(0,230,118,.1);border:1px solid var(--omni-border);
+  display:flex;align-items:center;justify-content:center;font-size:1.5rem;
+}
+.skill-detail__name{
+  font-family:var(--font-display);font-size:1rem;font-weight:700;
+  color:var(--omni-green);letter-spacing:.04em;
+}
+.skill-detail__level{font-size:.8rem;color:var(--omni-muted)}
+.skill-detail__bar{
+  width:100%;height:8px;border-radius:99px;
+  background:rgba(0,230,118,.1);overflow:hidden;margin:.8rem 0;
+}
+.skill-detail__bar-fill{
+  height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--omni-green),var(--omni-accent));
+  transition:width 1s var(--ease-out);width:0;
+}
+.skill-detail__tags{display:flex;flex-wrap:wrap;gap:.4rem}
+.skill-tag{
+  font-family:var(--font-mono);font-size:.68rem;
+  padding:.25rem .6rem;border-radius:999px;
+  background:rgba(0,230,118,.06);border:1px solid var(--omni-border);
+  color:var(--omni-green);
+}
+.bst-instructions{
+  margin-top:1rem;padding:.8rem 1rem;border-radius:var(--radius);
+  background:rgba(0,230,118,.04);border:1px solid var(--omni-border);
+  font-size:.82rem;color:var(--omni-muted);
+  display:flex;align-items:center;gap:.6rem;
+}
+.bst-instructions kbd{
+  display:inline-block;padding:2px 7px;border-radius:4px;
+  background:var(--omni-panel);border:1px solid var(--omni-border);
+  font-family:var(--font-mono);font-size:.7rem;color:var(--omni-green);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PROJECTS — Showcase Gallery
+   ═══════════════════════════════════════════════════════════════ */
+.projects-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+  gap:1.5rem;margin-top:1.5rem;
+}
+.project-card{
+  border-radius:var(--radius-lg);overflow:hidden;
+  background:var(--omni-panel);border:1px solid var(--omni-border);
+  transition:transform .3s var(--ease-out),box-shadow .3s;
+}
+.project-card:hover{
+  transform:translateY(-4px);
+  box-shadow:0 12px 48px rgba(0,230,118,.1);
+}
+.project-card__preview{
+  position:relative;width:100%;height:200px;overflow:hidden;
+  background:linear-gradient(135deg,#0a1a0a,#112211);
+  display:flex;align-items:center;justify-content:center;
+}
+.project-card__preview-art{
+  font-size:3.5rem;opacity:.6;
+  animation:float 4s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.project-card__preview-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,transparent 50%,var(--omni-panel));
+}
+.project-card__body{padding:1.2rem 1.5rem 1.5rem}
+.project-card__name{
+  font-family:var(--font-display);font-size:.9rem;font-weight:700;
+  letter-spacing:.04em;margin-bottom:.4rem;
+}
+.project-card__desc{font-size:.88rem;color:var(--omni-muted);margin-bottom:1rem;line-height:1.6}
+.project-card__tech{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:1rem}
+.project-card__tech .skill-tag{font-size:.6rem}
+.project-card__links{display:flex;gap:.5rem}
+
+/* ═══════════════════════════════════════════════════════════════
+   ACADEMICS
+   ═══════════════════════════════════════════════════════════════ */
+.academics-table{
+  width:100%;border-collapse:separate;border-spacing:0;
+  margin-top:1rem;border-radius:var(--radius);overflow:hidden;
+  border:1px solid var(--omni-border);
+}
+.academics-table thead{background:rgba(0,230,118,.06)}
+.academics-table th{
+  font-family:var(--font-display);font-size:.65rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--omni-green);
+  padding:.8rem 1rem;text-align:left;
+}
+.academics-table td{
+  padding:.7rem 1rem;font-size:.9rem;color:var(--omni-muted);
+  border-top:1px solid rgba(0,230,118,.06);
+}
+.academics-table tbody tr{transition:background .2s}
+.academics-table tbody tr:hover{background:rgba(0,230,118,.03)}
+.grade-badge{
+  display:inline-block;padding:.15rem .5rem;border-radius:999px;
+  font-family:var(--font-mono);font-size:.75rem;font-weight:700;
+}
+.grade-badge--excellent{background:rgba(0,230,118,.12);color:var(--omni-green)}
+.grade-badge--good{background:rgba(118,255,3,.1);color:var(--omni-accent)}
+.gwa-display{
+  display:inline-flex;align-items:center;gap:.8rem;
+  margin-top:1rem;padding:.8rem 1.2rem;border-radius:var(--radius);
+  background:rgba(0,230,118,.06);border:1px solid var(--omni-border);
+}
+.gwa-display__value{
+  font-family:var(--font-display);font-size:1.8rem;font-weight:900;
+  color:var(--omni-green);
+}
+.gwa-display__label{font-size:.8rem;color:var(--omni-muted)}
+
+/* ═══════════════════════════════════════════════════════════════
+   CONTACT
+   ═══════════════════════════════════════════════════════════════ */
+.contact-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:1rem;margin-top:1.5rem;
+}
+.contact-card{
+  padding:1.2rem;border-radius:var(--radius);
+  background:var(--omni-panel);border:1px solid var(--omni-border);
+  text-decoration:none;color:var(--omni-text);
+  display:flex;align-items:center;gap:1rem;
+  transition:all .25s var(--ease-out);
+}
+.contact-card:hover{
+  border-color:var(--omni-green);
+  background:rgba(0,230,118,.04);
+  transform:translateY(-2px);
+}
+.contact-card__icon{
+  width:44px;height:44px;border-radius:12px;flex-shrink:0;
+  background:rgba(0,230,118,.08);border:1px solid var(--omni-border);
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+}
+.contact-card__label{
+  font-family:var(--font-display);font-size:.65rem;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--omni-muted);
+}
+.contact-card__value{font-size:.9rem;color:var(--omni-text)}
+
+/* ═══════════════════════════════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════════════════════════════ */
+.footer{
+  text-align:center;padding:2rem 1.5rem;
+  border-top:1px solid var(--omni-border);
+  font-size:.8rem;color:var(--omni-muted);
+}
+.footer .accent{color:var(--omni-green)}
+
+/* ═══════════════════════════════════════════════════════════════
+   OMNITRIX TRANSFORMATION OVERLAY
+   ═══════════════════════════════════════════════════════════════ */
+.transform-overlay{
+  position:fixed;inset:0;z-index:10000;
+  display:flex;align-items:center;justify-content:center;
+  pointer-events:none;opacity:0;
+}
+.transform-overlay.active{
+  pointer-events:all;opacity:1;
+  animation:flashGreen .6s ease-out forwards;
+}
+@keyframes flashGreen{
+  0%{background:rgba(0,230,118,.9)}
+  50%{background:rgba(0,230,118,.4)}
+  100%{background:transparent;opacity:0}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   COMMAND PALETTE (Ctrl+K)
+   ═══════════════════════════════════════════════════════════════ */
+.cmd-palette{
+  position:fixed;inset:0;z-index:9500;
+  display:flex;align-items:flex-start;justify-content:center;
+  padding-top:18vh;
+  background:rgba(0,0,0,.65);backdrop-filter:blur(8px);
+  opacity:0;pointer-events:none;
+  transition:opacity .25s var(--ease-out);
+}
+.cmd-palette.open{opacity:1;pointer-events:all}
+.cmd-palette__box{
+  width:100%;max-width:520px;
+  border-radius:var(--radius-lg);overflow:hidden;
+  background:var(--omni-panel);border:1px solid var(--omni-border-bright);
+  box-shadow:0 20px 60px rgba(0,0,0,.5);
+  transform:translateY(-16px) scale(.97);
+  transition:transform .3s var(--ease-out);
+}
+.cmd-palette.open .cmd-palette__box{transform:translateY(0) scale(1)}
+.cmd-palette__input{
+  width:100%;padding:1rem 1.2rem;
+  background:transparent;border:none;border-bottom:1px solid var(--omni-border);
+  font-family:var(--font-body);font-size:1rem;color:var(--omni-text);
+}
+.cmd-palette__input::placeholder{color:var(--omni-muted)}
+.cmd-palette__input:focus{outline:none}
+.cmd-palette__results{max-height:300px;overflow-y:auto;padding:.5rem}
+.cmd-palette__item{
+  padding:.7rem 1rem;border-radius:8px;cursor:pointer;
+  display:flex;align-items:center;gap:.8rem;
+  transition:background .15s;
+}
+.cmd-palette__item:hover,.cmd-palette__item.focused{background:rgba(0,230,118,.08)}
+.cmd-palette__item-icon{font-size:1rem;width:28px;text-align:center}
+.cmd-palette__item-label{font-size:.9rem}
+.cmd-palette__item-key{
+  margin-left:auto;font-family:var(--font-mono);font-size:.65rem;
+  color:var(--omni-muted);padding:2px 6px;border-radius:4px;
+  border:1px solid var(--omni-border);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOAST NOTIFICATION
+   ═══════════════════════════════════════════════════════════════ */
+.toast{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);
+  z-index:9999;padding:.6rem 1.2rem;border-radius:999px;
+  background:var(--omni-panel);border:1px solid var(--omni-border-bright);
+  font-family:var(--font-mono);font-size:.78rem;color:var(--omni-green);
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+  opacity:0;pointer-events:none;
+  transition:all .35s var(--ease-out);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:all}
+
+/* ═══════════════════════════════════════════════════════════════
+   ACCESSIBILITY — Reduced Motion & High Contrast
+   ═══════════════════════════════════════════════════════════════ */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+@media(prefers-contrast:high){
+  :root{--omni-border:rgba(0,230,118,.5);--omni-muted:#b0d8b0}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   SKIP LINK — A11y
+   ═══════════════════════════════════════════════════════════════ */
+.skip-link{
+  position:fixed;top:-100px;left:50%;transform:translateX(-50%);
+  z-index:99999;padding:.6rem 1.2rem;border-radius:0 0 8px 8px;
+  background:var(--omni-green);color:#000;
+  font-family:var(--font-display);font-size:.75rem;font-weight:700;
+  text-decoration:none;letter-spacing:.06em;
+  transition:top .3s;
+}
+.skip-link:focus{top:0}
+
+/* Particle canvas */
+#particles{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.4}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#hero">Skip to content</a>
+
+<canvas id="particles" aria-hidden="true"></canvas>
+
+<!-- Cookie / Consent Banner -->
+<aside class="consent-banner" id="consent-banner" aria-live="polite" role="dialog" aria-label="Cookie and tracker preferences">
+  <div class="consent-banner__content">
+    <strong>Cookie &amp; Tracker Preferences</strong>
+    <p>I use essential storage and required anti-bot protection. You can choose optional telemetry.
+      <a class="consent-banner__link" href="#contact">Read privacy terms</a>
+    </p>
+  </div>
+  <div class="consent-banner__actions">
+    <button class="btn btn--ghost" id="consent-reject-btn" type="button">Essential only</button>
+    <button class="btn btn--primary" id="consent-accept-btn" type="button">Allow telemetry</button>
+  </div>
+</aside>
+
+<!-- Omnitrix Transformation Flash -->
+<div class="transform-overlay" id="transform-overlay" aria-hidden="true"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="cmd-palette" id="cmd-palette" role="dialog" aria-label="Command palette" aria-hidden="true">
+  <div class="cmd-palette__box">
+    <input class="cmd-palette__input" id="cmd-input" type="text" placeholder="Type a command or section name..." autocomplete="off" aria-label="Search commands">
+    <div class="cmd-palette__results" id="cmd-results" role="listbox"></div>
+  </div>
+</div>
+
+<!-- Navigation -->
+<nav class="nav" id="nav" role="navigation" aria-label="Main navigation">
+  <div class="nav__inner">
+    <a class="nav__brand" href="#hero" aria-label="Home">
+      <div class="nav__omnitrix" aria-hidden="true">
+        <div class="nav__omnitrix-dial"></div>
+      </div>
+      <span class="nav__name">Vergel</span>
+    </a>
+    <ul class="nav__links" id="nav-links" role="menubar">
+      <li role="none"><a class="nav__link active" href="#hero" role="menuitem">Home <span class="nav__key">1</span></a></li>
+      <li role="none"><a class="nav__link" href="#about" role="menuitem">About <span class="nav__key">2</span></a></li>
+      <li role="none"><a class="nav__link" href="#skills-section" role="menuitem">Skills <span class="nav__key">3</span></a></li>
+      <li role="none"><a class="nav__link" href="#projects" role="menuitem">Projects <span class="nav__key">4</span></a></li>
+      <li role="none"><a class="nav__link" href="#academics" role="menuitem">Grades <span class="nav__key">5</span></a></li>
+      <li role="none"><a class="nav__link" href="#contact" role="menuitem">Contact <span class="nav__key">6</span></a></li>
+    </ul>
+    <button class="nav__hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Shortcut Keys HUD (right side) -->
+<div class="shortcut-hud" role="toolbar" aria-label="Keyboard shortcuts">
+  <button class="shortcut-hud__key" data-section="hero"    data-tooltip="Home [1]"     aria-label="Go to Home">1</button>
+  <button class="shortcut-hud__key" data-section="about"   data-tooltip="About [2]"    aria-label="Go to About">2</button>
+  <button class="shortcut-hud__key" data-section="skills-section"  data-tooltip="Skills [3]"   aria-label="Go to Skills">3</button>
+  <button class="shortcut-hud__key" data-section="projects" data-tooltip="Projects [4]" aria-label="Go to Projects">4</button>
+  <button class="shortcut-hud__key" data-section="academics" data-tooltip="Grades [5]"  aria-label="Go to Grades">5</button>
+  <button class="shortcut-hud__key" data-section="contact" data-tooltip="Contact [6]"  aria-label="Go to Contact">6</button>
+  <button class="shortcut-hud__key" data-tooltip="Cmd [K]"  aria-label="Open command palette" id="hud-cmd">K</button>
+</div>
+
+<main id="main-content">
+
+  <!-- ═══════════════════ HERO ═══════════════════ -->
+  <section class="section visible" id="hero">
+    <div class="hero__omnitrix-bg" aria-hidden="true"></div>
+    <div class="hero__content">
+      <div class="hero__badge"><span class="dot" aria-hidden="true"></span> System Online — Ready to Transform</div>
+      <p class="hero__greeting">Hello, I'm</p>
+      <h1 class="hero__name"><span class="glow">Vergel</span> Bautista</h1>
+      <p class="hero__title">Full-Stack Developer &bull; IT Student &bull; Problem Solver</p>
+      <p class="hero__desc">A passionate developer building clean, efficient, and user-friendly web applications. Currently a 2nd-year BSIT student at Quezon City University.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="#projects">View Projects</a>
+        <a class="btn btn--ghost" href="#contact">Get In Touch</a>
+        <button class="btn btn--ghost" id="open-cmd-btn" aria-label="Open command palette">⌘ Ctrl+K</button>
+      </div>
+      <div class="hero__stats">
+        <div class="hero__stat">
+          <div class="hero__stat-num" data-count="3">0</div>
+          <div class="hero__stat-label">Projects</div>
+        </div>
+        <div class="hero__stat">
+          <div class="hero__stat-num" data-count="7">0</div>
+          <div class="hero__stat-label">Technologies</div>
+        </div>
+        <div class="hero__stat">
+          <div class="hero__stat-num" data-count="1" data-prefix="" data-suffix=".31">0</div>
+          <div class="hero__stat-label">GWA</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ ABOUT — Goals & Experience ═══════════════════ -->
+  <section class="section" id="about">
+    <div class="section__label" aria-hidden="true">// About Me</div>
+    <h2 class="section__title">Goals &amp; <span class="accent">Experiences</span></h2>
+
+    <div class="about-grid">
+      <!-- Story -->
+      <div class="card" tabindex="0">
+        <div class="card__icon" aria-hidden="true">🧬</div>
+        <h3 class="card__title">My Story</h3>
+        <p class="card__text">From tinkering with HTML as a hobby to building full-stack applications — my journey in tech started with curiosity and grew into a genuine passion. As a 2nd-year BSIT student at QCU, I'm constantly pushing myself to learn, build, and improve. I believe in writing code that solves real-world problems while being accessible and maintainable.</p>
+      </div>
+
+      <!-- Goals -->
+      <div class="card" tabindex="0">
+        <div class="card__icon" aria-hidden="true">🎯</div>
+        <h3 class="card__title">My Goals</h3>
+        <p class="card__text">I aim to become a proficient full-stack developer, mastering both frontend aesthetics and backend architecture. I want to contribute to open-source projects, land internships at innovative companies, and eventually build applications that make a meaningful impact — all while maintaining academic excellence.</p>
+      </div>
+
+      <!-- Values / Work Style -->
+      <div class="card" tabindex="0">
+        <div class="card__icon" aria-hidden="true">💎</div>
+        <h3 class="card__title">Values &amp; Work Style</h3>
+        <p class="card__text"><strong>Adaptability</strong> — I thrive in changing environments.<br>
+        <strong>Communication</strong> — I actively listen and collaborate.<br>
+        <strong>Creativity</strong> — I solve problems from different angles.<br>
+        <strong>Time Management</strong> — I prioritize effectively and deliver on time.</p>
+      </div>
+
+      <!-- Experience Timeline -->
+      <div class="card" tabindex="0">
+        <div class="card__icon" aria-hidden="true">📜</div>
+        <h3 class="card__title">Experience Timeline</h3>
+        <ul class="timeline">
+          <li>
+            <div class="timeline__year">2025 – Present</div>
+            <div class="timeline__title">Full-Stack Web Development</div>
+            <div class="timeline__desc">Building MERN stack apps, ASP.NET MVC projects, and HCI-focused interfaces.</div>
+          </li>
+          <li>
+            <div class="timeline__year">2024 – 2025</div>
+            <div class="timeline__title">Foundations &amp; Exploration</div>
+            <div class="timeline__desc">Learned HTML/CSS/JS, MySQL, PHP, Python, and Java fundamentals through coursework and self-study.</div>
+          </li>
+          <li>
+            <div class="timeline__year">2024</div>
+            <div class="timeline__title">Started BSIT at QCU</div>
+            <div class="timeline__desc">Enrolled at Quezon City University — San Bartolome Campus, SBIT section.</div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Current Focus -->
+      <div class="card card--full" tabindex="0">
+        <div class="card__icon" aria-hidden="true">🔥</div>
+        <h3 class="card__title">Currently Working On</h3>
+        <p class="card__text">
+          ✦ <strong>Gesture Recognition Web App</strong> — A MERN stack app capturing hand landmark data with real-time recognition.<br>
+          ✦ <strong>ASP.NET MVC Portfolio</strong> — Student portfolio with dark glassmorphism theme, Bootstrap 5.<br>
+          ✦ <strong>HCI Interactive Portfolio</strong> — This very page! Exploring gamification, BST visualization, and advanced interaction design.<br>
+          ✦ <strong>Data Structures & Algorithms</strong> — Deepening knowledge of trees, graphs, and sorting for CC104.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ SKILLS — BST GAME ═══════════════════ -->
+  <section class="section" id="skills-section">
+    <div class="section__label" aria-hidden="true">// Skills</div>
+    <h2 class="section__title">Skill <span class="accent">Binary Tree</span></h2>
+    <p class="skills-intro">Navigate the BST to explore my skills. Click a node to reveal details — each node's value represents proficiency level. Use <kbd>←</kbd> <kbd>→</kbd> to traverse, <kbd>Enter</kbd> to select.</p>
+
+    <div class="bst-instructions" role="note">
+      <span aria-hidden="true">🎮</span>
+      <span>
+        <strong>How to play:</strong> Click any skill node. Use arrow keys <kbd>←</kbd><kbd>→</kbd> to traverse left/right children. Press <kbd>Enter</kbd> to expand. Press <kbd>R</kbd> to reset to root.
+      </span>
+    </div>
+
+    <div class="bst-container" role="tree" aria-label="Skills Binary Search Tree">
+      <div class="bst-canvas" id="bst-canvas">
+        <svg id="bst-lines" aria-hidden="true"></svg>
+        <!-- Nodes are injected via JS -->
+      </div>
+    </div>
+
+    <div class="skill-detail" id="skill-detail" role="region" aria-label="Skill details" aria-live="polite"></div>
+  </section>
+
+  <!-- ═══════════════════ PROJECTS ═══════════════════ -->
+  <section class="section" id="projects">
+    <div class="section__label" aria-hidden="true">// Projects</div>
+    <h2 class="section__title">Featured <span class="accent">Projects</span></h2>
+
+    <div class="projects-grid">
+      <!-- Project 1: Gesture Web -->
+      <article class="project-card" tabindex="0">
+        <div class="project-card__preview">
+          <div class="project-card__preview-art" aria-hidden="true">🤖</div>
+          <div class="project-card__preview-overlay"></div>
+        </div>
+        <div class="project-card__body">
+          <h3 class="project-card__name">Gesture Recognition Web App</h3>
+          <p class="project-card__desc">A MERN stack application for capturing and storing hand gesture landmark data (XYZ coordinates). Features REST API for CRUD operations, real-time gesture labeling, and session management with MongoDB.</p>
+          <div class="project-card__tech">
+            <span class="skill-tag">MongoDB</span>
+            <span class="skill-tag">Express</span>
+            <span class="skill-tag">React</span>
+            <span class="skill-tag">Node.js</span>
+            <span class="skill-tag">TypeScript</span>
+            <span class="skill-tag">Vite</span>
+            <span class="skill-tag">Zod</span>
+          </div>
+          <div class="project-card__links">
+            <a class="btn btn--ghost" href="https://github.com/vgl-spec/Gesture-Web" target="_blank" rel="noopener">GitHub</a>
+            <a class="btn btn--primary" href="#" target="_blank">Live Demo</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Project 2: ASP.NET Portfolio -->
+      <article class="project-card" tabindex="0">
+        <div class="project-card__preview">
+          <div class="project-card__preview-art" aria-hidden="true">🌐</div>
+          <div class="project-card__preview-overlay"></div>
+        </div>
+        <div class="project-card__body">
+          <h3 class="project-card__name">ASP.NET MVC Student Portfolio</h3>
+          <p class="project-card__desc">A full-featured student portfolio built with C# and ASP.NET MVC. Features dark glassmorphism UI, Bootstrap 5, student profile, grade slip viewer, skills showcase, and contact page with social links.</p>
+          <div class="project-card__tech">
+            <span class="skill-tag">C#</span>
+            <span class="skill-tag">ASP.NET MVC</span>
+            <span class="skill-tag">Bootstrap 5</span>
+            <span class="skill-tag">Razor</span>
+            <span class="skill-tag">jQuery</span>
+          </div>
+          <div class="project-card__links">
+            <a class="btn btn--ghost" href="#" target="_blank" rel="noopener">GitHub</a>
+            <a class="btn btn--primary" href="#" target="_blank">Details</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Project 3: This HCI Portfolio -->
+      <article class="project-card" tabindex="0">
+        <div class="project-card__preview">
+          <div class="project-card__preview-art" aria-hidden="true">🎮</div>
+          <div class="project-card__preview-overlay"></div>
+        </div>
+        <div class="project-card__body">
+          <h3 class="project-card__name">Omnitrix Interactive Portfolio</h3>
+          <p class="project-card__desc">This very page — a Ben 10 Omnitrix-themed portfolio with gamified skill navigation via BST visualization, keyboard shortcuts, command palette, and fully accessible HCI design principles.</p>
+          <div class="project-card__tech">
+            <span class="skill-tag">HTML5</span>
+            <span class="skill-tag">CSS3</span>
+            <span class="skill-tag">Vanilla JS</span>
+            <span class="skill-tag">HCI Design</span>
+            <span class="skill-tag">A11y</span>
+          </div>
+          <div class="project-card__links">
+            <a class="btn btn--primary" href="#hero">Explore Now</a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ ACADEMICS ═══════════════════ -->
+  <section class="section" id="academics">
+    <div class="section__label" aria-hidden="true">// Academics</div>
+    <h2 class="section__title">Academic <span class="accent">Record</span></h2>
+    <p style="color:var(--omni-muted);margin-bottom:.5rem;">Quezon City University &bull; BSIT &bull; S.Y. 2025-2026 &bull; 1st Semester</p>
+
+    <div style="overflow-x:auto">
+      <table class="academics-table" aria-label="Academic grades">
+        <thead>
+          <tr><th>Code</th><th>Subject</th><th>Units</th><th>Grade</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>HUM1</td><td>Art Appreciation</td><td>3</td><td><span class="grade-badge grade-badge--good">1.75</span></td></tr>
+          <tr><td>CC104</td><td>Data Structures and Algorithms</td><td>3</td><td><span class="grade-badge grade-badge--excellent">1.25</span></td></tr>
+          <tr><td>PE3</td><td>Individual and Dual Sports</td><td>2</td><td><span class="grade-badge grade-badge--excellent">1.00</span></td></tr>
+          <tr><td>CC105</td><td>Information Management</td><td>3</td><td><span class="grade-badge grade-badge--excellent">1.25</span></td></tr>
+          <tr><td>NET102</td><td>Networking 2</td><td>3</td><td><span class="grade-badge grade-badge--excellent">1.25</span></td></tr>
+          <tr><td>PF101</td><td>Object-Oriented Programming</td><td>3</td><td><span class="grade-badge grade-badge--excellent">1.25</span></td></tr>
+          <tr><td>IS104</td><td>Systems Analysis and Design</td><td>3</td><td><span class="grade-badge grade-badge--good">1.50</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="gwa-display">
+      <div>
+        <div class="gwa-display__label">General Weighted Average</div>
+        <div class="gwa-display__value">1.31</div>
+      </div>
+      <div style="margin-left:auto;text-align:right">
+        <div class="gwa-display__label">Total Units</div>
+        <div style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:var(--omni-accent)">20</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ CONTACT ═══════════════════ -->
+  <section class="section" id="contact">
+    <div class="section__label" aria-hidden="true">// Contact</div>
+    <h2 class="section__title">Get In <span class="accent">Touch</span></h2>
+    <p style="color:var(--omni-muted);max-width:520px;margin-bottom:1rem;">I'm always open to new opportunities, collaborations, and interesting projects. Reach out through any channel below.</p>
+
+    <div class="contact-grid">
+      <a class="contact-card" href="mailto:vergelagripa@gmail.com" aria-label="Email Vergel">
+        <div class="contact-card__icon" aria-hidden="true">📧</div>
+        <div>
+          <div class="contact-card__label">Email</div>
+          <div class="contact-card__value">vergelagripa@gmail.com</div>
+        </div>
+      </a>
+      <a class="contact-card" href="https://github.com/vgl-spec" target="_blank" rel="noopener" aria-label="GitHub profile">
+        <div class="contact-card__icon" aria-hidden="true">🐙</div>
+        <div>
+          <div class="contact-card__label">GitHub</div>
+          <div class="contact-card__value">vgl-spec</div>
+        </div>
+      </a>
+      <a class="contact-card" href="https://linkedin.com/in/vergelagripa" target="_blank" rel="noopener" aria-label="LinkedIn profile">
+        <div class="contact-card__icon" aria-hidden="true">💼</div>
+        <div>
+          <div class="contact-card__label">LinkedIn</div>
+          <div class="contact-card__value">vergelagripa</div>
+        </div>
+      </a>
+      <a class="contact-card" href="https://fb.com/vergelagripa" target="_blank" rel="noopener" aria-label="Facebook profile">
+        <div class="contact-card__icon" aria-hidden="true">👤</div>
+        <div>
+          <div class="contact-card__label">Facebook</div>
+          <div class="contact-card__value">vergelagripa</div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <p>&copy; 2026 <span class="accent">Vergel Bautista</span> &bull; Built with Omnitrix-level energy &bull; QCU BSIT 2C</p>
+  <p style="margin-top:.3rem;font-size:.7rem">Press <kbd style="padding:1px 5px;border:1px solid var(--omni-border);border-radius:3px;font-family:var(--font-mono);font-size:.65rem;color:var(--omni-green)">Ctrl+K</kbd> for command palette &bull; <kbd style="padding:1px 5px;border:1px solid var(--omni-border);border-radius:3px;font-family:var(--font-mono);font-size:.65rem;color:var(--omni-green)">1-6</kbd> to navigate sections</p>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     JAVASCRIPT — All-in-one
+     ═══════════════════════════════════════════════════════════════ -->
+<script>
+(function(){
+'use strict';
+
+/* ────────── UTILITIES ────────── */
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+function showToast(msg,dur=2200){
+  const t=$('#toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+/* ────────── CONSENT BANNER ────────── */
+(function initConsent(){
+  const banner=$('#consent-banner');
+  const accepted=localStorage.getItem('consent');
+  if(accepted){banner.setAttribute('aria-hidden','true');return}
+  banner.removeAttribute('aria-hidden');banner.removeAttribute('inert');
+  setTimeout(()=>banner.classList.add('show'),800);
+  $('#consent-accept-btn').addEventListener('click',()=>{
+    localStorage.setItem('consent','full');closeBanner();
+    showToast('Telemetry enabled — thank you!');
+  });
+  $('#consent-reject-btn').addEventListener('click',()=>{
+    localStorage.setItem('consent','essential');closeBanner();
+    showToast('Essential only — noted.');
+  });
+  function closeBanner(){banner.classList.remove('show');setTimeout(()=>banner.setAttribute('aria-hidden','true'),500)}
+})();
+
+/* ────────── PARTICLES BACKGROUND ────────── */
+(function initParticles(){
+  const c=$('#particles'),ctx=c.getContext('2d');
+  let w,h,particles=[];
+  function resize(){w=c.width=innerWidth;h=c.height=innerHeight}
+  resize();window.addEventListener('resize',resize);
+  class P{
+    constructor(){this.reset()}
+    reset(){this.x=Math.random()*w;this.y=Math.random()*h;this.vx=(Math.random()-.5)*.3;this.vy=(Math.random()-.5)*.3;this.r=Math.random()*1.8+.5;this.a=Math.random()*.5+.1}
+    update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>w)this.vx*=-1;if(this.y<0||this.y>h)this.vy*=-1}
+    draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=`rgba(0,230,118,${this.a})`;ctx.fill()}
+  }
+  for(let i=0;i<60;i++)particles.push(new P);
+  function loop(){ctx.clearRect(0,0,w,h);
+    particles.forEach(p=>{p.update();p.draw()});
+    // Draw lines between close particles
+    for(let i=0;i<particles.length;i++){
+      for(let j=i+1;j<particles.length;j++){
+        const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;
+        const dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<120){ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.strokeStyle=`rgba(0,230,118,${.08*(1-dist/120)})`;ctx.stroke()}
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* ────────── SCROLL REVEAL SECTIONS ────────── */
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:.12});
+$$('.section').forEach(s=>{if(s.id!=='hero')observer.observe(s)});
+
+/* ────────── NAV SCROLL SHADOW + ACTIVE LINK ────────── */
+const nav=$('#nav');
+const sections=$$('.section');
+const navLinks=$$('.nav__link');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled',scrollY>30);
+  let current='';
+  sections.forEach(s=>{if(scrollY>=s.offsetTop-200)current=s.id});
+  navLinks.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+current)});
+  // Update shortcut HUD
+  $$('.shortcut-hud__key[data-section]').forEach(k=>{
+    k.classList.toggle('active',k.dataset.section===current);
+  });
+});
+
+/* ────────── HAMBURGER MENU ────────── */
+const hamburger=$('#hamburger'),navLinksEl=$('#nav-links');
+hamburger.addEventListener('click',()=>{
+  const open=navLinksEl.classList.toggle('open');
+  hamburger.setAttribute('aria-expanded',open);
+});
+navLinksEl.addEventListener('click',e=>{
+  if(e.target.matches('.nav__link')){navLinksEl.classList.remove('open');hamburger.setAttribute('aria-expanded','false')}
+});
+
+/* ────────── STAT COUNTER ANIMATION ────────── */
+(function initCounters(){
+  const counters=$$('.hero__stat-num');
+  counters.forEach(el=>{
+    const target=parseFloat(el.dataset.count);
+    const suffix=el.dataset.suffix||'';
+    const prefix=el.dataset.prefix||'';
+    let current=0;const step=target/40;
+    const timer=setInterval(()=>{
+      current+=step;
+      if(current>=target){current=target;clearInterval(timer)}
+      el.textContent=prefix+(Number.isInteger(target)?Math.floor(current):Math.floor(current))+suffix;
+    },40);
+  });
+})();
+
+/* ────────── OMNITRIX TRANSFORMATION FLASH ────────── */
+function omnitrixFlash(){
+  const ov=$('#transform-overlay');ov.classList.add('active');
+  setTimeout(()=>ov.classList.remove('active'),700);
+}
+
+/* ────────── BST — SKILLS BINARY SEARCH TREE GAME ────────── */
+const SKILLS_DATA=[
+  {id:'web',label:'Web Dev',value:85,icon:'🌐',level:'Advanced',tags:['HTML5','CSS3','JavaScript','TypeScript','React','Vite'],children:['frontend','backend']},
+  {id:'frontend',label:'Frontend',value:80,icon:'🎨',level:'Advanced',tags:['HTML','CSS','Bootstrap 5','Tailwind','Responsive Design'],children:['ui','frameworks']},
+  {id:'backend',label:'Backend',value:75,icon:'⚙️',level:'Intermediate+',tags:['Node.js','Express','PHP','ASP.NET MVC','REST API'],children:['database','devops']},
+  {id:'ui',label:'UI/UX',value:70,icon:'✨',level:'Intermediate',tags:['Figma','Accessibility','HCI Principles','Interaction Design'],children:[]},
+  {id:'frameworks',label:'Frameworks',value:72,icon:'📦',level:'Intermediate',tags:['React','Bootstrap','jQuery','Razor Views'],children:[]},
+  {id:'database',label:'Database',value:73,icon:'🗄️',level:'Intermediate',tags:['MongoDB','MySQL','Mongoose','SQL Queries'],children:[]},
+  {id:'devops',label:'Tools',value:65,icon:'🔧',level:'Learning',tags:['Git','GitHub','VS Code','npm','Vite','Postman'],children:[]},
+];
+
+// BST layout positions (manually tuned for visual clarity)
+const BST_POSITIONS={
+  'web':     {x:50, y:5},
+  'frontend':{x:25, y:25},
+  'backend': {x:75, y:25},
+  'ui':      {x:12, y:50},
+  'frameworks':{x:38,y:50},
+  'database':{x:62, y:50},
+  'devops':  {x:88, y:50},
+};
+
+let currentBSTNode=null;
+
+function buildBST(){
+  const canvas=$('#bst-canvas');
+  const svg=$('#bst-lines');
+  // Clear
+  canvas.querySelectorAll('.bst-node').forEach(n=>n.remove());
+  svg.innerHTML='';
+
+  // Create nodes
+  SKILLS_DATA.forEach((skill,i)=>{
+    const pos=BST_POSITIONS[skill.id];
+    const node=document.createElement('div');
+    node.className='bst-node';
+    node.id='bst-'+skill.id;
+    node.dataset.skill=skill.id;
+    node.setAttribute('role','treeitem');
+    node.setAttribute('tabindex','0');
+    node.setAttribute('aria-label',`${skill.label} — proficiency ${skill.value}%`);
+    node.style.left=`calc(${pos.x}% - 55px)`;
+    node.style.top=`${pos.y}%`;
+    node.innerHTML=`
+      <div class="bst-node__label">${skill.label}</div>
+      <div class="bst-node__value">${skill.value}</div>
+      <div class="bst-node__sub">${skill.level}</div>
+    `;
+    canvas.appendChild(node);
+    // Animate in with delay
+    setTimeout(()=>node.classList.add('placed'),200+i*120);
+  });
+
+  // Draw lines (after a tick to ensure layout)
+  requestAnimationFrame(()=>{
+    SKILLS_DATA.forEach(skill=>{
+      const pos=BST_POSITIONS[skill.id];
+      skill.children.forEach(childId=>{
+        const childPos=BST_POSITIONS[childId];
+        if(!childPos)return;
+        const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+        line.setAttribute('x1',pos.x+'%');
+        line.setAttribute('y1',(pos.y+8)+'%');
+        line.setAttribute('x2',childPos.x+'%');
+        line.setAttribute('y2',childPos.y+'%');
+        svg.appendChild(line);
+      });
+    });
+  });
+}
+
+function selectBSTNode(skillId){
+  const skill=SKILLS_DATA.find(s=>s.id===skillId);
+  if(!skill)return;
+  currentBSTNode=skillId;
+  // Highlight node
+  $$('.bst-node').forEach(n=>n.classList.remove('selected'));
+  const nodeEl=$('#bst-'+skillId);
+  if(nodeEl)nodeEl.classList.add('selected');
+  // Show detail
+  const detail=$('#skill-detail');
+  detail.innerHTML=`
+    <div class="skill-detail__header">
+      <div class="skill-detail__icon">${skill.icon}</div>
+      <div>
+        <div class="skill-detail__name">${skill.label}</div>
+        <div class="skill-detail__level">${skill.level} — ${skill.value}% proficiency</div>
+      </div>
+    </div>
+    <div class="skill-detail__bar"><div class="skill-detail__bar-fill" style="width:0%"></div></div>
+    <div class="skill-detail__tags">${skill.tags.map(t=>`<span class="skill-tag">${t}</span>`).join('')}</div>
+  `;
+  detail.classList.add('show');
+  // Animate bar
+  requestAnimationFrame(()=>{
+    setTimeout(()=>{detail.querySelector('.skill-detail__bar-fill').style.width=skill.value+'%'},50);
+  });
+  // Omnitrix flash for drama
+  omnitrixFlash();
+  showToast(`🔍 Inspecting: ${skill.label}`);
+}
+
+// BST click events (delegated)
+document.addEventListener('click',e=>{
+  const node=e.target.closest('.bst-node');
+  if(node)selectBSTNode(node.dataset.skill);
+});
+
+// BST keyboard traversal
+document.addEventListener('keydown',e=>{
+  if(!currentBSTNode)return;
+  const skill=SKILLS_DATA.find(s=>s.id===currentBSTNode);
+  if(!skill)return;
+  if(e.key==='ArrowLeft'&&skill.children[0]){
+    e.preventDefault();selectBSTNode(skill.children[0]);
+  }else if(e.key==='ArrowRight'&&skill.children[1]){
+    e.preventDefault();selectBSTNode(skill.children[1]);
+  }else if(e.key.toLowerCase()==='r'){
+    // Only when not typing in input
+    if(document.activeElement.tagName==='INPUT')return;
+    selectBSTNode('web');
+    showToast('⬆ Reset to root node');
+  }
+});
+
+// Initialize BST when section is visible
+const bstObserver=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){buildBST();bstObserver.disconnect()}});
+},{threshold:.15});
+bstObserver.observe($('#skills-section'));
+
+/* ────────── COMMAND PALETTE (Ctrl+K) ────────── */
+const COMMANDS=[
+  {icon:'🏠',label:'Go to Home',key:'1',action:()=>scrollToSection('hero')},
+  {icon:'👤',label:'Go to About',key:'2',action:()=>scrollToSection('about')},
+  {icon:'🧠',label:'Go to Skills',key:'3',action:()=>scrollToSection('skills-section')},
+  {icon:'📂',label:'Go to Projects',key:'4',action:()=>scrollToSection('projects')},
+  {icon:'📊',label:'Go to Academics',key:'5',action:()=>scrollToSection('academics')},
+  {icon:'📬',label:'Go to Contact',key:'6',action:()=>scrollToSection('contact')},
+  {icon:'🌲',label:'Reset BST to root',key:'R',action:()=>{selectBSTNode('web');closePalette()}},
+  {icon:'🔦',label:'Toggle high contrast',key:'H',action:()=>{document.body.classList.toggle('hc');closePalette();showToast('Contrast toggled')}},
+  {icon:'📧',label:'Email Vergel',key:'E',action:()=>{window.open('mailto:vergelagripa@gmail.com');closePalette()}},
+];
+
+let paletteOpen=false,cmdFocus=-1;
+const palette=$('#cmd-palette'),cmdInput=$('#cmd-input'),cmdResults=$('#cmd-results');
+
+function openPalette(){
+  paletteOpen=true;palette.classList.add('open');palette.setAttribute('aria-hidden','false');
+  cmdInput.value='';cmdFocus=-1;renderCommands('');
+  setTimeout(()=>cmdInput.focus(),80);
+}
+function closePalette(){
+  paletteOpen=false;palette.classList.remove('open');palette.setAttribute('aria-hidden','true');
+}
+function renderCommands(q){
+  const filtered=q?COMMANDS.filter(c=>c.label.toLowerCase().includes(q.toLowerCase())):COMMANDS;
+  cmdResults.innerHTML=filtered.map((c,i)=>`
+    <div class="cmd-palette__item ${i===cmdFocus?'focused':''}" data-idx="${i}" role="option">
+      <span class="cmd-palette__item-icon">${c.icon}</span>
+      <span class="cmd-palette__item-label">${c.label}</span>
+      <span class="cmd-palette__item-key">${c.key}</span>
+    </div>
+  `).join('');
+  // Click events
+  cmdResults.querySelectorAll('.cmd-palette__item').forEach((el,i)=>{
+    el.addEventListener('click',()=>{filtered[i].action();closePalette()});
+  });
+}
+
+cmdInput.addEventListener('input',()=>{cmdFocus=-1;renderCommands(cmdInput.value)});
+cmdInput.addEventListener('keydown',e=>{
+  const items=cmdResults.querySelectorAll('.cmd-palette__item');
+  if(e.key==='ArrowDown'){e.preventDefault();cmdFocus=Math.min(cmdFocus+1,items.length-1);updateCmdFocus(items)}
+  else if(e.key==='ArrowUp'){e.preventDefault();cmdFocus=Math.max(cmdFocus-1,0);updateCmdFocus(items)}
+  else if(e.key==='Enter'&&cmdFocus>=0){items[cmdFocus].click()}
+  else if(e.key==='Escape'){closePalette()}
+});
+function updateCmdFocus(items){items.forEach((el,i)=>el.classList.toggle('focused',i===cmdFocus))}
+
+palette.addEventListener('click',e=>{if(e.target===palette)closePalette()});
+$('#open-cmd-btn').addEventListener('click',openPalette);
+$('#hud-cmd').addEventListener('click',openPalette);
+
+/* ────────── KEYBOARD SHORTCUTS ────────── */
+function scrollToSection(id){
+  const el=document.getElementById(id);
+  if(el){el.scrollIntoView({behavior:'smooth',block:'start'});closePalette()}
+}
+
+document.addEventListener('keydown',e=>{
+  // Don't intercept when typing in input
+  if(document.activeElement.tagName==='INPUT'||document.activeElement.tagName==='TEXTAREA')return;
+
+  // Ctrl+K / Cmd+K → command palette
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
+    e.preventDefault();paletteOpen?closePalette():openPalette();return;
+  }
+  // Escape closes palette
+  if(e.key==='Escape'&&paletteOpen){closePalette();return}
+
+  // Number keys 1-6 navigate sections
+  const keyMap={'1':'hero','2':'about','3':'skills-section','4':'projects','5':'academics','6':'contact'};
+  if(keyMap[e.key]){
+    e.preventDefault();scrollToSection(keyMap[e.key]);
+    omnitrixFlash();
+    showToast(`⚡ Navigated to ${keyMap[e.key]==='skills-section'?'Skills':keyMap[e.key].charAt(0).toUpperCase()+keyMap[e.key].slice(1)}`);
+  }
+});
+
+/* Shortcut HUD clicks */
+$$('.shortcut-hud__key[data-section]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    scrollToSection(btn.dataset.section);omnitrixFlash();
+  });
+});
+
+/* ────────── SECTION FOCUS MANAGEMENT (A11y) ────────── */
+function focusSection(id){
+  const section=document.getElementById(id);
+  if(section){section.setAttribute('tabindex','-1');section.focus({preventScroll:true})}
+}
+
+})();
+</script>
+</body>
+</html>
